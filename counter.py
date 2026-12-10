@@ -6,10 +6,12 @@ def count_text(event=None):
     total = len(text)
     no_space = sum(1 for char in text if not char.isspace())
     words = len(text.split())
+    lines = len(text.splitlines())
 
     total_label.config(text=f"전체 글자 수: {total}")
     space_label.config(text=f"공백 제외 글자 수: {no_space}")
     word_label.config(text=f"단어 수: {words}")
+    line_label.config(text=f"줄 수: {lines}")
 
 def clear_text():
     text_area.delete("1.0", tk.END)
@@ -38,6 +40,8 @@ space_label.pack()
 
 word_label = tk.Label(window, text="단어 수: 0")
 word_label.pack()
+line_label = tk.Label(window, text="줄 수: 0")
+line_label.pack()
 
 clear_button = tk.Button(
     window,
