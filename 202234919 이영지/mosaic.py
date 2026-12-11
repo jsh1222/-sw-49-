@@ -60,3 +60,51 @@ print('number of detected objects =', len(boxes))
 indices = cv2.dnn.NMSBoxes(boxes, confidence_scores, 0.5, 0.4)
 print('number of final objects =', len(indices))
 
+
+
+# 모자이크 함수 : 지정 영역 모자이크 처리
+def apply_mosaic(image, x1, y1, x2, y2, mosaic_level=12):
+    roi = image[y1:y2, x1:x2]
+    if roi.size == 0:
+        return image
+
+    roi_h, roi_w = roi.shape[:2]
+    small_w = max(1, roi_w // mosaic_level)
+    small_h = max(1, roi_h // mosaic_level)
+
+    # 모자이크 적용
+    small = cv2.resize(roi, (small_w, small_h), interpolation=cv2.INTER_LINEAR)
+    mosaic = cv2.resize(small, (roi_w, roi_h), interpolation=cv2.INTER_NEAREST)
+    image[y1:y2, x1:x2] = mosaic
+    return image
+
+
+# 모자이크할 대상 클래스 지정 (예: {"person"} 또는 전체 대상이면 None)
+target_classes = {"person"}
+mosaic_level = 12  # 숫자가 클수록 모자이크 알갱이가 커짐
+
+# 원본을 유지하고 싶다면 result_img = img.copy() 사용
+result_img = img.copy()
+
+if len(indices) > 0:
+    for i in indices.flatten():
+        x, y, w, h = boxes[i]
+        label = str(classes[class_ids[i]])
+        print(f'class {label} detected at {x}, {y}, {w}, {h}')
+
+        x1 = max(0, x)
+        y1 = max(0, y)
+        x2 = min(width, x + w)
+        y2 = min(height, y + h)
+
+        if target_classes is None or label in target_classes:
+            apply_mosaic(result_img, x1, y1, x2, y2, mosaic_level=mosaic_level)
+
+
+# show
+cv2.imshow('Mosaic Result', result_img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+# save
+cv2.imwrite('images/mosaic_result5.jpg', result_img)
